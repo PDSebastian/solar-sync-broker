@@ -7,12 +7,10 @@ import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import ro.mycode.solarsyncbroker.system.security.UserPermissions;
+import ro.mycode.solarsyncbroker.system.security.RolePermissions;
 
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -54,16 +52,9 @@ public class User  implements UserDetails {
 
     private UserType userType;
 
-    @ElementCollection(targetClass = UserPermissions.class, fetch = FetchType.EAGER)
-    @CollectionTable(name = "user_permissions", joinColumns = @JoinColumn(name = "user_id"))
-    @Enumerated(EnumType.STRING)
-    @Column(name = "permission")
-    @Builder.Default
-    private Set<UserPermissions> permissions = new HashSet<>();
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return permissions.stream()
+        return RolePermissions.of(userType).stream()
                 .map(p -> new SimpleGrantedAuthority(p.name()))
                 .toList();
     }
@@ -91,11 +82,11 @@ public class User  implements UserDetails {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        return age == user.age && Objects.equals(id, user.id) && Objects.equals(firstName, user.firstName) && Objects.equals(lastName, user.lastName) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && userType == user.userType && Objects.equals(permissions, user.permissions);
+        return age == user.age && Objects.equals(id, user.id) && Objects.equals(firstName, user.firstName) && Objects.equals(lastName, user.lastName) && Objects.equals(email, user.email) && Objects.equals(password, user.password) && userType == user.userType;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, firstName, lastName, age, email, password, userType, permissions);
+        return Objects.hash(id, firstName, lastName, age, email, password, userType);
     }
 }

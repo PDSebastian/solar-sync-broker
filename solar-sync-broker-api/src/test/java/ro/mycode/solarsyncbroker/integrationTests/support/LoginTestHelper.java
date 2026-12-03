@@ -5,13 +5,9 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthLoginrequest;
-import ro.mycode.solarsyncbroker.system.security.UserPermissions;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
-
-import java.util.HashSet;
-import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,7 +30,7 @@ public class LoginTestHelper {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User saveUser(String email, UserType userType, UserPermissions... permissions) {
+    public User saveUser(String email, UserType userType) {
         return userRepository.save(User.builder()
                 .firstName("Test")
                 .lastName("User")
@@ -42,7 +38,6 @@ public class LoginTestHelper {
                 .password(passwordEncoder.encode(PASSWORD))
                 .age(30)
                 .userType(userType)
-                .permissions(new HashSet<>(List.of(permissions)))
                 .build());
     }
 

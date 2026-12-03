@@ -14,12 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthLoginrequest;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthReqisterRequest;
 import ro.mycode.solarsyncbroker.integrationTests.support.LoginTestHelper;
-import ro.mycode.solarsyncbroker.system.security.UserPermissions;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -91,8 +91,7 @@ public class AuthControllerIntegrationTests {
     @Test
     void me_withToken_returnsAccount() throws Exception {
         LoginTestHelper login = new LoginTestHelper(mockMvc, objectMapper, userRepository, passwordEncoder);
-        User ana = login.saveUser("ana.me@solarsync.ro", UserType.USER,
-                UserPermissions.HOUSE_VIEW, UserPermissions.BATTERY_VIEW);
+        User ana = login.saveUser("ana.me@solarsync.ro", UserType.USER);
         String token = login.tokenFor(ana.getEmail());
 
         mockMvc.perform(get("/api/v1/auth/me")
@@ -103,7 +102,8 @@ public class AuthControllerIntegrationTests {
                 .andExpect(jsonPath("$.lastName").value(ana.getLastName()))
                 .andExpect(jsonPath("$.email").value("ana.me@solarsync.ro"))
                 .andExpect(jsonPath("$.userType").value("USER"))
-                .andExpect(jsonPath("$.permissions", containsInAnyOrder("HOUSE_VIEW", "BATTERY_VIEW")))
+                .andExpect(jsonPath("$.permissions", containsInAnyOrder("HOUSE_VIEW", "BATTERY_VIEW",
+                        "BATTERY_CONFIG", "BATTERY_COMMAND", "TELEMETRY_VIEW", "FINANCIAL_VIEW")))
                 .andExpect(jsonPath("$.token").value(nullValue()))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
@@ -128,12 +128,60 @@ public class AuthControllerIntegrationTests {
     @Test
     void register_withoutToken_staysPublic() throws Exception {
         AuthReqisterRequest request = new AuthReqisterRequest(
-                UserType.USER, "Ana", "Pop", "ana.register@solarsync.ro", "parola123", 25);
+                "Ana", "Pop", "ana.register@solarsync.ro", "parola123", 25);
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void register_withAdminInBody_createsUser() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("ana.admin@solarsync.ro", "parola123", "\"userType\":\"ADMIN\",")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userType").value("USER"))
+                .andExpect(jsonPath("$.permissions", hasSize(6)))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void register_invalidEmail_returns400WithBody() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("nu-e-email", "parola123", "")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.message").value("email: Formatul email-ului este invalid"))
+                .andExpect(jsonPath("$.path").value("/api/v1/auth/register"));
+    }
+
+    @Test
+    void register_shortPassword_returns400() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("ana.short@solarsync.ro", "parola1", "")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void register_duplicate_returns409WithBody() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("andrei1.popescu4@solarsync.ro", "parola123", "")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("CONFLICT"))
+                .andExpect(jsonPath("$.message").value("User already exists"))
+                .andExpect(jsonPath("$.path").value("/api/v1/auth/register"));
+    }
+
+    private String registerJson(String email, String password, String extraFields) {
+        return "{" + extraFields + "\"firstName\":\"Ana\",\"lastName\":\"Pop\",\"email\":\"" + email
+                + "\",\"password\":\"" + password + "\",\"age\":25}";
     }
 
 }

@@ -95,34 +95,8 @@ paths:
     post:
       tags: [users]
       summary: Administratorul creează un cont OPERATOR, USER sau AGENT (USER_MANAGE)
-      description: Planificat — F1. Salvează parola (codată), vârsta și tipul; răspunde 201 cu corp.
+      description: Salvează parola (codată), vârsta și tipul; răspunde 201 cu corp.
       operationId: addUser
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/UserRequest' }
-      responses:
-        '201':
-          description: Cont creat
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/UserResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { $ref: '#/components/responses/Conflict' }
-
-  /api/v1/user/add:
-    post:
-      tags: [users]
-      summary: Calea veche — administratorul creează un cont
-      description: |
-        Inconsecvență: `/api/v1/user` la singular și verbul `add` în cale. Calea țintă: `POST /api/v1/users` (F1).
-        Azi cere `hasAuthority('ADMIN')`, dar `ADMIN` e tip de cont, nu permisiune → 403 pentru oricine.
-        Țintă: `USER_MANAGE`, iar răspunsul 201 vine cu corp.
-      operationId: addUserLegacy
-      deprecated: true
       requestBody:
         required: true
         content:
@@ -422,9 +396,7 @@ paths:
       summary: Tranzacțiile unei case (FINANCIAL_VIEW)
       description: |
         Inconsecvență: `FinancialController` are `@RequestMapping("/houses")`, fără `/api/v1`.
-        Calea țintă: `GET /api/v1/houses/{houseId}/financial-summary`, cu verificarea de proprietar.
-        Azi `FINANCIAL_VIEW` există în `UserPermissions`, dar nimeni nu o primește (harta veche) → 403 cu orice token real.
-      operationId: getHouseFinancialSummaryLegacy
+        Calea țintă: `GET /api/v1/houses/{houseId}/financial-summary`, cu verificarea de proprietar.      operationId: getHouseFinancialSummaryLegacy
       deprecated: true
       responses:
         '200':
@@ -444,9 +416,7 @@ paths:
       summary: Tranzacțiile întregii comunități (COMMUNITY_VIEW)
       description: |
         Inconsecvență: fără `/api/v1`, iar `community` stă pe locul unui id de casă (rutarea merge, dar e în conflict ca nume).
-        Calea țintă: `GET /api/v1/community/financial-summary`.
-        Azi `COMMUNITY_VIEW` nu există în `UserPermissions` → 403 cu orice token real.
-      operationId: getCommunityFinancialSummaryLegacy
+        Calea țintă: `GET /api/v1/community/financial-summary`.      operationId: getCommunityFinancialSummaryLegacy
       deprecated: true
       responses:
         '200':
@@ -674,8 +644,7 @@ components:
     ApiErrorResponse:
       type: object
       description: |
-        Forma erorilor din `SecurityAccessDeniedHandler` și `JWTAuthentificationEntryPoint`.
-        Azi `GlobalExceptionHandler` trimite doar câmpul `error`, care e `null` → corp gol; ținta e obiectul întreg.
+        Forma erorilor din `SecurityAccessDeniedHandler`, `JWTAuthentificationEntryPoint` și `GlobalExceptionHandler`.
       required: [timestamp, status, error, message, path]
       properties:
         timestamp: { type: string, example: '2026-10-20T10:00:00' }
@@ -691,8 +660,7 @@ components:
     UserPermissions:
       type: string
       description: |
-        Rezultă din `userType`, dintr-o singură hartă în cod (matricea din PLAN.pdf). Azi enum-ul are 10 valori
-        (`BATTERY_MANAGE` și `FINANCIAL_MANAGE` nu le cere nimeni și ies); celelalte 6 noi intră în F1.
+        Rezultă din `userType`, dintr-o singură hartă în cod (`RolePermissions`, matricea din PLAN.pdf).
       enum:
         - HOUSE_VIEW
         - HOUSE_MANAGE
@@ -717,14 +685,10 @@ components:
       type: object
       required: [firstName, lastName, email, password, age]
       properties:
-        userType:
-          $ref: '#/components/schemas/UserType'
-          deprecated: true
-          description: Azi obligatoriu, deci oricine se poate înregistra ADMIN. Iese din cerere; înregistrarea face doar USER.
         firstName: { type: string, minLength: 1, maxLength: 100, example: Ana }
         lastName: { type: string, minLength: 1, maxLength: 100, example: Pop }
         email: { type: string, format: email, maxLength: 100, example: ana@example.com }
-        password: { type: string, minLength: 8, maxLength: 50, description: 'Azi minim 3.', example: parola123 }
+        password: { type: string, minLength: 8, maxLength: 50, example: parola123 }
         age: { type: integer, minimum: 18, example: 34 }
 
     AuthLoginrequest:
@@ -746,7 +710,7 @@ components:
         userType:
           type: string
           enum: [OPERATOR, USER, AGENT]
-          description: Câmp nou; azi lipsește, iar `addUser` nu salvează nici parola, nici tipul. `ADMIN` → 400 (adminul vine doar din `.env`).
+          description: '`ADMIN` → 400 (adminul vine doar din `.env`).'
 
     UserResponse:
       type: object
