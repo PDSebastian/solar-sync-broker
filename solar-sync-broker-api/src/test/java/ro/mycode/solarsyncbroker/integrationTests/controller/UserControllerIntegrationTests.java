@@ -1,5 +1,6 @@
 package ro.mycode.solarsyncbroker.integrationTests.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -148,6 +150,64 @@ class UserControllerIntegrationTests {
         addUser(token, "{")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.path").value("/api/v1/users"));
+    }
+
+    private ResultActions listUsers(String token) throws Exception {
+        return mockMvc.perform(get("/api/v1/users")
+                .header("Authorization", "Bearer " + token));
+    }
+
+    @Test
+    void getAllUsers_asAdmin_returnsEveryAccountWithoutSecrets() throws Exception {
+        User ana = login.saveUser("ana.list@solarsync.ro", UserType.USER);
+
+        String body = listUsers(tokenOf(UserType.ADMIN))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        JsonNode users = objectMapper.readTree(body);
+        assertThat(users).hasSize((int) userRepository.count());
+        assertThat(users).allSatisfy(user -> {
+            assertThat(user.has("password")).isFalse();
+            assertThat(user.get("token").isNull()).isTrue();
+        });
+        assertThat(users)
+                .filteredOn(user -> user.get("email").asText().equals("ana.list@solarsync.ro"))
+                .singleElement()
+                .satisfies(user -> {
+                    assertThat(user.get("id").asLong()).isEqualTo(ana.getId());
+                    assertThat(user.get("firstName").asText()).isEqualTo(ana.getFirstName());
+                    assertThat(user.get("lastName").asText()).isEqualTo(ana.getLastName());
+                    assertThat(user.get("userType").asText()).isEqualTo("USER");
+                    assertThat(user.get("permissions")).hasSize(6);
+                });
+    }
+
+    @Test
+    void getAllUsers_asUser_returns403() throws Exception {
+        listUsers(tokenOf(UserType.USER))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.path").value("/api/v1/users"));
+    }
+
+    @Test
+    void getAllUsers_asOperator_returns403() throws Exception {
+        listUsers(tokenOf(UserType.OPERATOR))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getAllUsers_asAgent_returns403() throws Exception {
+        listUsers(tokenOf(UserType.AGENT))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getAllUsers_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/v1/users"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 
     @Test
