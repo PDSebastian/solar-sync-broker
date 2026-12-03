@@ -82,7 +82,6 @@ paths:
     get:
       tags: [auth]
       summary: Utilizatorul din token
-      description: Planificat — F1.
       operationId: getCurrentUser
       responses:
         '200':

@@ -12,10 +12,16 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthLoginrequest;
+import ro.mycode.solarsyncbroker.auth.dtos.AuthReqisterRequest;
+import ro.mycode.solarsyncbroker.integrationTests.support.LoginTestHelper;
+import ro.mycode.solarsyncbroker.system.security.UserPermissions;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -82,6 +88,52 @@ public class AuthControllerIntegrationTests {
 
     }
 
+    @Test
+    void me_withToken_returnsAccount() throws Exception {
+        LoginTestHelper login = new LoginTestHelper(mockMvc, objectMapper, userRepository, passwordEncoder);
+        User ana = login.saveUser("ana.me@solarsync.ro", UserType.USER,
+                UserPermissions.HOUSE_VIEW, UserPermissions.BATTERY_VIEW);
+        String token = login.tokenFor(ana.getEmail());
 
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ana.getId()))
+                .andExpect(jsonPath("$.firstName").value(ana.getFirstName()))
+                .andExpect(jsonPath("$.lastName").value(ana.getLastName()))
+                .andExpect(jsonPath("$.email").value("ana.me@solarsync.ro"))
+                .andExpect(jsonPath("$.userType").value("USER"))
+                .andExpect(jsonPath("$.permissions", containsInAnyOrder("HOUSE_VIEW", "BATTERY_VIEW")))
+                .andExpect(jsonPath("$.token").value(nullValue()))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void me_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.message").value("Trebuie sa fii autentificat pentru a accesa aceasta resursa."))
+                .andExpect(jsonPath("$.path").value("/api/v1/auth/me"));
+    }
+
+    @Test
+    void me_withInvalidToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer not-a-valid-token"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void register_withoutToken_staysPublic() throws Exception {
+        AuthReqisterRequest request = new AuthReqisterRequest(
+                UserType.USER, "Ana", "Pop", "ana.register@solarsync.ro", "parola123", 25);
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+    }
 
 }

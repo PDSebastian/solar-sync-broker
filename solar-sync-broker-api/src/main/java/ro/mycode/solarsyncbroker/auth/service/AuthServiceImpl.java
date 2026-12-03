@@ -12,6 +12,7 @@ import ro.mycode.solarsyncbroker.system.security.UserPermissions;
 import ro.mycode.solarsyncbroker.users.dtos.UserResponse;
 import ro.mycode.solarsyncbroker.users.exceptions.UserAlreadyExistsException;
 import ro.mycode.solarsyncbroker.users.exceptions.UserNotFoundException;
+import ro.mycode.solarsyncbroker.users.mapper.UserMapper;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
@@ -95,6 +96,14 @@ public class AuthServiceImpl implements AuthService {
                LocalDateTime.now(),
                 token
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getCurrentUser(String email) {
+        return userRepository.findByEmail(email)
+                .map(UserMapper::toResponse)
+                .orElseThrow(UserNotFoundException::new);
     }
 
     private Set<UserPermissions> permissionsForType(UserType userType) {

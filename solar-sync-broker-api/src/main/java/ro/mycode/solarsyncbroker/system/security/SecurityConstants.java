@@ -14,8 +14,7 @@ public class SecurityConstants {
     public static final String AUDIENCE = "controllerPractice-audience";
     public static final String[] PUBLIC_URLS = {
             "/api/v1/auth/login",
-            "/api/v1/auth/register",
-            " http://localhost:8080/login#/"
+            "/api/v1/auth/register"
     };
 
 
