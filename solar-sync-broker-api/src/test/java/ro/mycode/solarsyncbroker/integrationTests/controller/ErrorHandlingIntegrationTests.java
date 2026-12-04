@@ -58,7 +58,7 @@ class ErrorHandlingIntegrationTests {
     }
 
     @Test
-    @WithMockUser(username = "admin@test.ro", authorities = {"house:view"})
+    @WithMockUser(username = "admin@test.ro", authorities = {"HOUSE_VIEW"})
     void getHouse_unknownId_returns404WithBody() throws Exception {
         mockMvc.perform(get("/api/v1/houses/{id}", 999_999L))
                 .andExpect(status().isNotFound())
@@ -67,7 +67,7 @@ class ErrorHandlingIntegrationTests {
     }
 
     @Test
-    @WithMockUser(username = "intruder@test.ro", authorities = {"house:view"})
+    @WithMockUser(username = "intruder@test.ro", authorities = {"HOUSE_VIEW"})
     void getHouse_notOwner_returns403WithBody() throws Exception {
         mockMvc.perform(get("/api/v1/houses/{id}", ownedByOther.getId()))
                 .andExpect(status().isForbidden())
