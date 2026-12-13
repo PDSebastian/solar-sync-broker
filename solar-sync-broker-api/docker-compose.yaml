@@ -28,6 +28,9 @@ services:
       DB_USERNAME: ${DB_USERNAME:?DB_USERNAME lipseste din .env}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD lipseste din .env}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY lipseste din .env}
+      # Optionale: daca lipsesc, nu se creeaza cont ADMIN la pornire.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       mysql-server:
         condition: service_healthy
