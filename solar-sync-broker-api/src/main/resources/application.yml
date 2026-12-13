@@ -3,8 +3,8 @@ spring:
     name: solar-sync-broker-api
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3307/solarsyncbroker_db?createDatabaseIfNotExist=true}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -43,7 +43,7 @@ springdoc:
 
 application:
   jwt:
-    secretKey: ${JWT_SECRET_KEY:dUH1m512UdVPG73oZcGOIxklpfbRvk/K85fyN3cIUxuTH/5eerqKiO1bYDumfgot}
+    secretKey: ${JWT_SECRET_KEY}
     tokenExpirationAfterDays: 7
 
 solarsync:
