@@ -19,8 +19,6 @@ services:
 
   solar-sync-app:
     image: sebi123q/solarsyncbroker-app:sha-174334b
-    # TEMPORAR: build local din codul curent (imaginea sha-174334b e veche si ignora variabilele).
-    # Se scoate dupa ce build-push.yaml publica o imagine noua. Linia `image:` ramane (o actualizeaza workflow-ul).
     build: .
     container_name: solar_sync_app
     ports:

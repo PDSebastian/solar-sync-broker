@@ -11,8 +11,6 @@ import ro.mycode.solarsyncbroker.users.repository.UserRepository;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-/** Saves a real account and logs it in through the API, so tests send a real Bearer token. */
 public class LoginTestHelper {
 
     private static final String PASSWORD = "parola123";

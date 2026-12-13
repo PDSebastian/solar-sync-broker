@@ -43,6 +43,6 @@ class AdminBootstrapTests {
 
         String token = objectMapper.readTree(body).get("token").asText();
 
-        assertThat(jwtDecoder.decode(token).getClaimAsStringList("authorities")).contains("USER_MANAGE");
+        assertThat(jwtDecoder.decode(token).getClaimAsStringList("authorities")).contains("user:manage");
     }
 }

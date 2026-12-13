@@ -9,6 +9,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import ro.mycode.solarsyncbroker.battery.repository.BatteryRepository;
+import ro.mycode.solarsyncbroker.battery.repository.CommandExecutionRepository;
 import ro.mycode.solarsyncbroker.house.model.House;
 import ro.mycode.solarsyncbroker.house.repository.HouseRepository;
 import ro.mycode.solarsyncbroker.system.constants.ErrorConstants;
@@ -33,11 +34,14 @@ class ErrorHandlingIntegrationTests {
     private HouseRepository houseRepository;
     @Autowired
     private BatteryRepository batteryRepository;
+    @Autowired
+    private CommandExecutionRepository commandExecutionRepository;
 
     private House ownedByOther;
 
     @BeforeEach
     void setUp() {
+        commandExecutionRepository.deleteAll();
         batteryRepository.deleteAll();
         houseRepository.deleteAll();
         userRepository.deleteAll();

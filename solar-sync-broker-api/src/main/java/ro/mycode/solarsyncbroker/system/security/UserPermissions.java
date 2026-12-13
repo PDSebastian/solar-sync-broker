@@ -17,5 +17,16 @@ public enum UserPermissions {
     AGENT_VIEW,
     AGENT_PROPOSE,
     AGENT_APPROVE,
-    USER_MANAGE
+    USER_MANAGE ("user:manage");
+
+    /** The string granted at login and checked by {@code hasAuthority}. */
+    private final String authority;
+
+    UserPermissions() {
+        this.authority = name();
+    }
+
+    UserPermissions(String authority) {
+        this.authority = authority;
+    }
 }
