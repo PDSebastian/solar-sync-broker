@@ -67,7 +67,6 @@ class BatteryConfigurationIT {
                 .email(EMAIL)
                 .password(passwordEncoder.encode(PASSWORD))
                 .userType(UserType.ADMIN)
-                .permissions(Set.of(UserPermissions.BATTERY_VIEW, UserPermissions.BATTERY_CONFIG))
                 .build());
         House house = houseRepository.save(House.builder()
                 .name("Casa Config").owner(admin).enabled(true)

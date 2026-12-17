@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import ro.mycode.solarsyncbroker.system.security.RolePermissions;
 import ro.mycode.solarsyncbroker.system.security.UserPermissions;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
@@ -57,7 +58,6 @@ class HouseSecurityIT {
                 .email(adminEmail)
                 .password(passwordEncoder.encode(PASSWORD))
                 .userType(UserType.ADMIN)
-                .permissions(Set.of(UserPermissions.HOUSE_VIEW, UserPermissions.HOUSE_MANAGE))
                 .build());
         adminId = admin.getId();
     }
@@ -128,7 +128,7 @@ class HouseSecurityIT {
         assertThat(userRepository.findByEmail("evil@it.test")).get()
                 .satisfies(u -> {
                     assertThat(u.getUserType()).isEqualTo(UserType.USER);
-                    assertThat(u.getPermissions()).doesNotContain(UserPermissions.HOUSE_MANAGE);
+                    assertThat(RolePermissions.of(u.getUserType())).doesNotContain(UserPermissions.HOUSE_MANAGE);
                 });
     }
 

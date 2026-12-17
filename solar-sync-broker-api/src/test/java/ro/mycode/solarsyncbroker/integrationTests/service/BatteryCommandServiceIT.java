@@ -12,7 +12,7 @@ import ro.mycode.solarsyncbroker.battery.dtos.BatteryResponse;
 import ro.mycode.solarsyncbroker.battery.model.Battery;
 import ro.mycode.solarsyncbroker.battery.repository.BatteryRepository;
 import ro.mycode.solarsyncbroker.battery.service.commandService.BatteryCommandService;
-import ro.mycode.solarsyncbroker.house.exceptions.HouseAccessDeniedHandler;
+import ro.mycode.solarsyncbroker.house.exceptions.HouseAccessDeniedException;
 import ro.mycode.solarsyncbroker.house.exceptions.HouseNotFoundException;
 import ro.mycode.solarsyncbroker.house.model.House;
 import ro.mycode.solarsyncbroker.house.repository.HouseRepository;
@@ -119,7 +119,7 @@ public class BatteryCommandServiceIT {
                 .userType(UserType.USER).build());
         BatteryConfigurationRequest request = new BatteryConfigurationRequest(9.0, 9.0);
 
-        assertThrows(HouseAccessDeniedHandler.class,
+        assertThrows(HouseAccessDeniedException.class,
                 () -> service.updateConfiguration(testBattery.getHouse().getId(), request, strain.getEmail()));
 
         Battery dinDb = batteryRepository.findById(testBattery.getId()).orElseThrow();
