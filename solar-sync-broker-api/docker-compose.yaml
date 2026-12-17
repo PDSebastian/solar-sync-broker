@@ -17,24 +17,6 @@ services:
       start_period: 20s
     restart: unless-stopped
 
-  solar-sync-app:
-    image: sebi123q/solarsyncbroker-app:sha-174334b
-    build: .
-    container_name: solar_sync_app
-    ports:
-      - "8082:8081"
-    environment:
-      DB_URL: jdbc:mysql://mysql-server:3306/solarsyncbroker_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true
-      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME lipseste din .env}
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD lipseste din .env}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY lipseste din .env}
-      # Optionale: daca lipsesc, nu se creeaza cont ADMIN la pornire.
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-    depends_on:
-      mysql-server:
-        condition: service_healthy
-    restart: unless-stopped
 
 volumes:
   mysql_data:
