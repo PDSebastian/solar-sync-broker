@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Sync: componente</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="mock-bar">
+    <div class="mock-bar__inner">
+      <span class="mock-bar__tag">Mockup</span>
+      <a href="index.html" class="mock-bar__link">Aplicatia</a>
+      <a href="componente.html" class="mock-bar__link mock-bar__link--active">Componente</a>
+      
+    </div>
+  </div>
+
+  <main class="mock-gallery">
+    <h1 class="mock-gallery__title">Componente</h1>
+    <p class="mock-gallery__intro">Fiecare piesa: cum arata + importul din PrimeNG + template-ul de copiat.</p>
+
+    <nav class="mock-toc">
+      <a href="#t0">T0 Instalare si configurare</a>
+      <a href="#ngmodel">Formular cu ngModel</a>
+      <a href="#ecran">Ecranul curent</a>
+      <a href="#design">Schimbi designul</a>
+      <a href="#card">p-card</a>
+      <a href="#text">pInputText + label</a>
+      <a href="#password">p-password</a>
+      <a href="#number">p-inputnumber</a>
+      <a href="#select">p-select</a>
+      <a href="#button">p-button</a>
+      <a href="#message">p-message</a>
+      <a href="#tag">p-tag</a>
+      <a href="#table">p-table</a>
+      <a href="#form-register">Formularul de inregistrare (T1)</a>
+      <a href="#form-new">Formularul cont nou (T4)</a>
+    </nav>
+
+    <h2 class="mock-part">Partea 0: Configurare</h2>
+    <section class="mock-demo" id="t0">
+      <h3 class="mock-demo__title">T0 Instalare si configurare</h3>
+      <p class="mock-demo__text">Se face o singura data, inainte de ecrane. Instalezi PrimeNG, pui cheia de licenta Community (fara ea apare un banner rosu "Invalid PrimeUI License"), ii spui Angular-ului ce tema folosesti si ridici bugetul de bundle (PrimeNG e mai mare decat limita implicita).</p>
+      <pre class="mock-code mock-code--alone">npm install --save-exact primeng&#64;22.1.6 &#64;primeuix/themes&#64;3.1.1 &#64;angular/cdk&#64;22.2.0</pre>
+      <pre class="mock-code">1. Cont gratuit pe primeui.dev, licenta Community, copiezi cheia.
+2. Din radacina proiectului (Git Bash):
+
+cp src/app/primeui-license.example.ts src/app/primeui-license.ts
+
+3. In src/app/primeui-license.ts pui cheia:
+
+export const PRIMEUI_LICENSE = '&lt;cheia ta&gt;';
+
+primeui-license.ts e deja in .gitignore (cheia nu intra in git); primeui-license.example.ts ramane in repo.</pre>
+      <pre class="mock-code">import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '&#64;angular/core';
+import { provideHttpClient } from '&#64;angular/common/http';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '&#64;primeuix/themes/aura';
+import { PRIMEUI_LICENSE } from './primeui-license';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(),
+    providePrimeNG({ theme: { preset: Aura }, license: PRIMEUI_LICENSE }),
+  ],
+};</pre>
+      <pre class="mock-code">"budgets": [
+  {
+    "type": "initial",
+    "maximumWarning": "1.5MB",
+    "maximumError": "2MB"
+  },
+  ...
+]</pre>
+      <pre class="mock-code">body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--p-text-color);
+  background: color-mix(in srgb, var(--p-content-background) 94%, var(--p-text-color));
+}
+
+.page {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.page.wide {
+  max-width: 60rem;
+}
+
+.brand {
+  margin: 0 0 2rem;
+  text-align: center;
+  font-size: 1.75rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.row.end {
+  justify-content: flex-end;
+}
+
+.row.between {
+  justify-content: space-between;
+}
+
+.gap {
+  margin-top: 1.5rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--p-text-muted-color);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.account-name {
+  font-weight: 600;
+}
+
+.account-email {
+  color: var(--p-text-muted-color);
+  overflow-wrap: anywhere;
+}
+
+&#64;media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .details dd {
+    margin-bottom: 0.75rem;
+  }
+}</pre>
+    </section>
+    <section class="mock-demo" id="ngmodel">
+      <h3 class="mock-demo__title">Formular cu ngModel</h3>
+      <p class="mock-demo__text">Legatura in ambele sensuri dintre camp si signal: ce scrii in camp ajunge in signal, iar ce pui in signal apare in camp. Campurile PrimeNG o folosesc prin [(ngModel)], deci FormsModule intra in imports.</p>
+      <pre class="mock-code mock-code--alone">import { Component, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [FormsModule, InputTextModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly email = signal&lt;string&gt;('');
+}</pre>
+      <pre class="mock-code">&lt;input pInputText [(ngModel)]="email" /&gt;
+&lt;p&gt;{{ email() }}&lt;/p&gt;</pre>
+    </section>
+    <section class="mock-demo" id="ecran">
+      <h3 class="mock-demo__title">Ecranul curent</h3>
+      <p class="mock-demo__text">Ecranul afisat sta intr-un signal dintr-un serviciu. Componentele il schimba cu ecranService.ecran.set(...), iar app.html alege ce se afiseaza cu @if (in locul fiecarui <p> pui componenta ecranului, cand o ai).</p>
+      <pre class="mock-code mock-code--alone">import { Injectable, signal } from '&#64;angular/core';
+
+export type Ecran = 'login' | 'register' | 'cont' | 'conturi';
+
+&#64;Injectable({ providedIn: 'root' })
+export class EcranService {
+  readonly ecran = signal&lt;Ecran&gt;('login');
+}</pre>
+      <pre class="mock-code">import { Component, inject } from '&#64;angular/core';
+import { ButtonModule } from 'primeng/button';
+import { EcranService } from '../ecran.service';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [ButtonModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly ecranService = inject(EcranService);
+}</pre>
+      <pre class="mock-code">&lt;p-button label="Cont nou" severity="secondary" (onClick)="ecranService.ecran.set('register')" /&gt;</pre>
+      <pre class="mock-code">import { Component, inject } from '&#64;angular/core';
+import { EcranService } from './ecran.service';
+
+&#64;Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly ecranService = inject(EcranService);
+}</pre>
+      <pre class="mock-code">&lt;div class="page" [class.wide]="ecranService.ecran() === 'conturi'"&gt;
+  &lt;h1 class="brand"&gt;Solar Sync&lt;/h1&gt;
+
+  &#64;if (ecranService.ecran() === 'login') {
+    &lt;p&gt;Login&lt;/p&gt;
+  } &#64;else if (ecranService.ecran() === 'register') {
+    &lt;p&gt;Register&lt;/p&gt;
+  } &#64;else if (ecranService.ecran() === 'cont') {
+    &lt;p&gt;Contul meu&lt;/p&gt;
+  } &#64;else {
+    &lt;p&gt;Conturi&lt;/p&gt;
+  }
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="design">
+      <h3 class="mock-demo__title">Schimbi designul</h3>
+      <p class="mock-demo__text">Aspectul se schimba din doua locuri: preset-ul din app.config.ts (o linie) si src/styles.css (doar layout, pe variabile var(--p-...)). Componentele nu au stiluri proprii.</p>
+      <pre class="mock-code mock-code--alone">import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '&#64;angular/core';
+import { provideHttpClient } from '&#64;angular/common/http';
+import { providePrimeNG } from 'primeng/config';
+import Lara from '&#64;primeuix/themes/lara';
+import { PRIMEUI_LICENSE } from './primeui-license';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(),
+    providePrimeNG({ theme: { preset: Lara }, license: PRIMEUI_LICENSE }),
+  ],
+};</pre>
+      <pre class="mock-code">import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '&#64;angular/core';
+import { provideHttpClient } from '&#64;angular/common/http';
+import { providePrimeNG } from 'primeng/config';
+import { definePreset } from '&#64;primeuix/themes';
+import Aura from '&#64;primeuix/themes/aura';
+import { PRIMEUI_LICENSE } from './primeui-license';
+
+const Violet = definePreset(Aura, {
+  semantic: {
+    primary: {
+      50: '{violet.50}',
+      100: '{violet.100}',
+      200: '{violet.200}',
+      300: '{violet.300}',
+      400: '{violet.400}',
+      500: '{violet.500}',
+      600: '{violet.600}',
+      700: '{violet.700}',
+      800: '{violet.800}',
+      900: '{violet.900}',
+      950: '{violet.950}',
+    },
+  },
+});
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(),
+    providePrimeNG({ theme: { preset: Violet }, license: PRIMEUI_LICENSE }),
+  ],
+};</pre>
+    </section>
+    <h2 class="mock-part">Partea 1: Piesele</h2>
+    <section class="mock-demo" id="card">
+      <h3 class="mock-demo__title">p-card</h3>
+      <p class="mock-demo__text">Chenarul fiecarui ecran; titlul vine din atributul header.</p>
+      <div class="mock-preview">
+<p-card header="Autentificare" class="p-card p-component" data-pc-id="pc1" pc1="" data-pc-section="root" data-pc-name="card"><div class="p-card-body" data-pc-section="body"><div class="p-card-title" data-pc-section="title"> Autentificare </div><div class="p-card-content" data-pc-section="content"><div class="stack"><div class="field"><label for="login-email">Email</label><input pinputtext="" id="login-email" type="email" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc2" pc2="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="login-password">Parola</label><p-password inputid="login-password" data-p="fluid" class="p-component p-inputwrapper p-password p-password-fluid ng-untouched ng-pristine ng-valid" data-pc-id="pc3" pc3="" data-pc-section="root" data-pc-name="password" style="position: relative;"><input pinputtext="" class="p-password-input p-component p-inputtext" id="login-password" type="password" data-p="" data-pc-id="pc6 pc7" pc6="" pc7="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" value=""><svg data-p-icon="eye" class="p-password-toggle-mask-icon p-password-unmask-icon p-icon p-icon-eye" data-pc-section="unmaskicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 3.25C13.0062 3.25008 15.1939 4.92099 16.5908 6.50391C17.2931 7.2997 17.8141 8.09259 18.1592 8.68555C18.3321 8.98266 18.462 9.2321 18.5498 9.40918C18.5937 9.49765 18.6274 9.56828 18.6504 9.61816C18.6619 9.64298 18.6714 9.66258 18.6778 9.67676C18.6809 9.68379 18.6827 9.69008 18.6846 9.69434C18.6855 9.69632 18.6869 9.69786 18.6875 9.69922L18.6885 9.70117V9.70215C18.6885 9.7025 18.6793 9.70678 18 10C18.6793 10.2932 18.6885 10.2975 18.6885 10.2979V10.2988L18.6875 10.3008C18.6869 10.3021 18.6855 10.3037 18.6846 10.3057C18.6827 10.3099 18.6809 10.3162 18.6778 10.3232C18.6714 10.3374 18.6619 10.357 18.6504 10.3818C18.6274 10.4317 18.5937 10.5024 18.5498 10.5908C18.462 10.7679 18.3321 11.0173 18.1592 11.3145C17.8141 11.9074 17.2931 12.7003 16.5908 13.4961C15.1939 15.079 13.0062 16.7499 10 16.75C6.99381 16.75 4.80615 15.079 3.40917 13.4961C2.70689 12.7003 2.18589 11.9074 1.84081 11.3145C1.66792 11.0173 1.53804 10.7679 1.45019 10.5908C1.40631 10.5024 1.37264 10.4317 1.3496 10.3818C1.33814 10.357 1.32859 10.3374 1.32226 10.3232C1.31912 10.3162 1.31728 10.3099 1.31542 10.3057C1.31455 10.3037 1.31311 10.3021 1.31249 10.3008L1.31151 10.2988V10.2979C1.31398 10.2965 1.35491 10.2785 1.99999 10C1.35491 9.72154 1.31398 9.70354 1.31151 9.70215V9.70117L1.31249 9.69922C1.31311 9.69786 1.31455 9.69632 1.31542 9.69434C1.31728 9.69007 1.31912 9.68378 1.32226 9.67676C1.32859 9.66257 1.33814 9.64297 1.3496 9.61816C1.37264 9.56827 1.40631 9.49764 1.45019 9.40918C1.53804 9.23209 1.66792 8.98265 1.84081 8.68555C2.18589 8.09258 2.70689 7.2997 3.40917 6.50391C4.80615 4.92098 6.99381 3.25 10 3.25ZM10 4.75C7.59635 4.75 5.78373 6.0791 4.5332 7.49609C3.91198 8.20004 3.44728 8.90751 3.13769 9.43945C3.00747 9.66322 2.90566 9.85501 2.83202 10C2.90566 10.145 3.00747 10.3368 3.13769 10.5605C3.44728 11.0925 3.91198 11.8 4.5332 12.5039C5.78373 13.9209 7.59635 15.25 10 15.25C12.4036 15.2499 14.2163 13.9209 15.4668 12.5039C16.088 11.7999 16.5527 11.0925 16.8623 10.5605C16.9924 10.337 17.0934 10.1449 17.167 10C17.0934 9.85507 16.9924 9.66302 16.8623 9.43945C16.5527 8.90752 16.088 8.20005 15.4668 7.49609C14.2163 6.0791 12.4036 4.75008 10 4.75ZM10 6.75C11.7948 6.75012 13.25 8.20515 13.25 10C13.25 11.7949 11.7948 13.2499 10 13.25C8.20508 13.25 6.75 11.7949 6.75 10C6.75 8.20507 8.20508 6.75 10 6.75ZM10 8.25C9.03351 8.25 8.25 9.0335 8.25 10C8.25 10.9665 9.03351 11.75 10 11.75C10.9664 11.7499 11.75 10.9664 11.75 10C11.75 9.03358 10.9664 8.25012 10 8.25ZM1.99999 10L1.31151 10.2969C1.22978 10.1073 1.22978 9.89267 1.31151 9.70312L1.99999 10ZM18.6885 9.70312C18.7702 9.89262 18.7702 10.1074 18.6885 10.2969L18 10L18.6885 9.70312Z" fill="currentColor"></path></svg><p-overlay data-pc-id="pc8" pc8="" data-pc-section="host"></p-overlay></p-password></div><div class="row end"><p-button label="Cont nou" severity="secondary" data-pc-id="pc4" pc4="" data-pc-section="host"><button pripple="" class="p-button p-button-secondary p-component p-ripple" type="button" data-p="" data-p-severity="secondary" data-pc-name="button" data-pc-id="pc4 pc9 pc10" pc4="" data-pc-section="root" pc9="" pc10=""><span class="p-button-label" data-p="" data-pc-section="label">Cont nou</span></button></p-button><p-button label="Intra in cont" data-pc-id="pc5" pc5="" data-pc-section="host"><button pripple="" class="p-button p-component p-ripple" type="button" data-p="" data-pc-name="button" data-pc-id="pc5 pc11 pc12" pc5="" data-pc-section="root" pc11="" pc12=""><span class="p-button-label" data-p="" data-pc-section="label">Intra in cont</span></button></p-button></div></div></div></div></p-card>
+      </div>
+      <pre class="mock-code">import { Component } from '&#64;angular/core';
+import { CardModule } from 'primeng/card';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [CardModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+
+}</pre>
+      <pre class="mock-code">&lt;p-card header="Autentificare"&gt;
+  &lt;p&gt;Continutul ecranului&lt;/p&gt;
+&lt;/p-card&gt;</pre>
+    </section>
+    <section class="mock-demo" id="text">
+      <h3 class="mock-demo__title">pInputText + label</h3>
+      <p class="mock-demo__text">Camp de text legat de un signal. Eticheta e un label cu for catre id-ul campului. [fluid]="true" il face sa umple latimea.</p>
+      <div class="mock-preview">
+<div class="field"><label for="login-email">Email</label><input pinputtext="" id="login-email" type="email" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc2" pc2="" data-pc-name="inputtext" data-pc-section="root" value=""></div>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [FormsModule, InputTextModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly email = signal&lt;string&gt;('');
+}</pre>
+      <pre class="mock-code">&lt;div class="field"&gt;
+  &lt;label for="login-email"&gt;Email&lt;/label&gt;
+  &lt;input pInputText id="login-email" type="email" [fluid]="true" [(ngModel)]="email" /&gt;
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="password">
+      <h3 class="mock-demo__title">p-password</h3>
+      <p class="mock-demo__text">Parola cu ochiul de afisare. Fara indicatorul de putere: [feedback]="false". Eticheta se leaga prin inputId.</p>
+      <div class="mock-preview">
+<div class="field"><label for="login-password">Parola</label><p-password inputid="login-password" data-p="fluid" class="p-component p-inputwrapper p-password p-password-fluid ng-untouched ng-pristine ng-valid" data-pc-id="pc3" pc3="" data-pc-section="root" data-pc-name="password" style="position: relative;"><input pinputtext="" class="p-password-input p-component p-inputtext" id="login-password" type="password" data-p="" data-pc-id="pc6 pc7" pc6="" pc7="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" value=""><svg data-p-icon="eye" class="p-password-toggle-mask-icon p-password-unmask-icon p-icon p-icon-eye" data-pc-section="unmaskicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 3.25C13.0062 3.25008 15.1939 4.92099 16.5908 6.50391C17.2931 7.2997 17.8141 8.09259 18.1592 8.68555C18.3321 8.98266 18.462 9.2321 18.5498 9.40918C18.5937 9.49765 18.6274 9.56828 18.6504 9.61816C18.6619 9.64298 18.6714 9.66258 18.6778 9.67676C18.6809 9.68379 18.6827 9.69008 18.6846 9.69434C18.6855 9.69632 18.6869 9.69786 18.6875 9.69922L18.6885 9.70117V9.70215C18.6885 9.7025 18.6793 9.70678 18 10C18.6793 10.2932 18.6885 10.2975 18.6885 10.2979V10.2988L18.6875 10.3008C18.6869 10.3021 18.6855 10.3037 18.6846 10.3057C18.6827 10.3099 18.6809 10.3162 18.6778 10.3232C18.6714 10.3374 18.6619 10.357 18.6504 10.3818C18.6274 10.4317 18.5937 10.5024 18.5498 10.5908C18.462 10.7679 18.3321 11.0173 18.1592 11.3145C17.8141 11.9074 17.2931 12.7003 16.5908 13.4961C15.1939 15.079 13.0062 16.7499 10 16.75C6.99381 16.75 4.80615 15.079 3.40917 13.4961C2.70689 12.7003 2.18589 11.9074 1.84081 11.3145C1.66792 11.0173 1.53804 10.7679 1.45019 10.5908C1.40631 10.5024 1.37264 10.4317 1.3496 10.3818C1.33814 10.357 1.32859 10.3374 1.32226 10.3232C1.31912 10.3162 1.31728 10.3099 1.31542 10.3057C1.31455 10.3037 1.31311 10.3021 1.31249 10.3008L1.31151 10.2988V10.2979C1.31398 10.2965 1.35491 10.2785 1.99999 10C1.35491 9.72154 1.31398 9.70354 1.31151 9.70215V9.70117L1.31249 9.69922C1.31311 9.69786 1.31455 9.69632 1.31542 9.69434C1.31728 9.69007 1.31912 9.68378 1.32226 9.67676C1.32859 9.66257 1.33814 9.64297 1.3496 9.61816C1.37264 9.56827 1.40631 9.49764 1.45019 9.40918C1.53804 9.23209 1.66792 8.98265 1.84081 8.68555C2.18589 8.09258 2.70689 7.2997 3.40917 6.50391C4.80615 4.92098 6.99381 3.25 10 3.25ZM10 4.75C7.59635 4.75 5.78373 6.0791 4.5332 7.49609C3.91198 8.20004 3.44728 8.90751 3.13769 9.43945C3.00747 9.66322 2.90566 9.85501 2.83202 10C2.90566 10.145 3.00747 10.3368 3.13769 10.5605C3.44728 11.0925 3.91198 11.8 4.5332 12.5039C5.78373 13.9209 7.59635 15.25 10 15.25C12.4036 15.2499 14.2163 13.9209 15.4668 12.5039C16.088 11.7999 16.5527 11.0925 16.8623 10.5605C16.9924 10.337 17.0934 10.1449 17.167 10C17.0934 9.85507 16.9924 9.66302 16.8623 9.43945C16.5527 8.90752 16.088 8.20005 15.4668 7.49609C14.2163 6.0791 12.4036 4.75008 10 4.75ZM10 6.75C11.7948 6.75012 13.25 8.20515 13.25 10C13.25 11.7949 11.7948 13.2499 10 13.25C8.20508 13.25 6.75 11.7949 6.75 10C6.75 8.20507 8.20508 6.75 10 6.75ZM10 8.25C9.03351 8.25 8.25 9.0335 8.25 10C8.25 10.9665 9.03351 11.75 10 11.75C10.9664 11.7499 11.75 10.9664 11.75 10C11.75 9.03358 10.9664 8.25012 10 8.25ZM1.99999 10L1.31151 10.2969C1.22978 10.1073 1.22978 9.89267 1.31151 9.70312L1.99999 10ZM18.6885 9.70312C18.7702 9.89262 18.7702 10.1074 18.6885 10.2969L18 10L18.6885 9.70312Z" fill="currentColor"></path></svg><p-overlay data-pc-id="pc8" pc8="" data-pc-section="host"></p-overlay></p-password></div>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { PasswordModule } from 'primeng/password';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [FormsModule, PasswordModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly password = signal&lt;string&gt;('');
+}</pre>
+      <pre class="mock-code">&lt;div class="field"&gt;
+  &lt;label for="login-password"&gt;Parola&lt;/label&gt;
+  &lt;p-password inputId="login-password" [feedback]="false" [toggleMask]="true" [fluid]="true" [(ngModel)]="password" /&gt;
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="number">
+      <h3 class="mock-demo__title">p-inputnumber</h3>
+      <p class="mock-demo__text">Varsta. useGrouping oprit ca sa nu apara separator de mii.</p>
+      <div class="mock-preview">
+<div class="field"><label for="reg-age">Varsta</label><p-inputnumber inputid="reg-age" data-p="fluid" class="p-component p-inputnumber p-inputnumber-fluid p-inputwrapper ng-untouched ng-pristine ng-valid p-inputwrapper-filled" data-pc-id="pc17" pc17="" data-pc-section="root" data-pc-name="inputnumber"><input pinputtext="" role="spinbutton" inputmode="decimal" class="p-inputnumber-input p-component p-inputtext p-inputtext-fluid p-filled" id="reg-age" step="1" data-p="fluid" data-pc-id="pc22 pc23" pc22="" pc23="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" aria-valuenow="18" value="18"></p-inputnumber></div>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { InputNumberModule } from 'primeng/inputnumber';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [FormsModule, InputNumberModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly age = signal&lt;number&gt;(18);
+}</pre>
+      <pre class="mock-code">&lt;div class="field"&gt;
+  &lt;label for="reg-age"&gt;Varsta&lt;/label&gt;
+  &lt;p-inputnumber inputId="reg-age" [useGrouping]="false" [fluid]="true" [(ngModel)]="age" /&gt;
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="select">
+      <h3 class="mock-demo__title">p-select</h3>
+      <p class="mock-demo__text">Tipul contului la T4: o lista fixa de valori.</p>
+      <div class="mock-preview">
+<div class="field"><label for="new-type">Tip cont</label><p-select inputid="new-type" id="pn_id_1" data-p="fluid" class="p-component p-inputwrapper p-select p-select-fluid ng-untouched ng-pristine ng-valid p-inputwrapper-filled" data-pc-id="pc97" pc97="" data-pc-section="root" data-pc-name="select"><span role="combobox" class="p-select-label" aria-disabled="false" id="new-type" aria-haspopup="listbox" aria-expanded="false" tabindex="0" data-p="" data-pc-section="label" data-pc-id="pc113 pc114" pc113="" pc114="" aria-label="OPERATOR"> OPERATOR </span><div role="button" aria-label="dropdown trigger" aria-haspopup="listbox" class="p-select-dropdown" aria-expanded="false" data-pc-section="dropdown"><svg data-p-icon="chevron-down" class="p-select-dropdown-icon p-icon p-icon-chevron-down" aria-hidden="true" data-p="" data-pc-section="dropdownicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.4697 6.96973C14.7626 6.67684 15.2374 6.67684 15.5303 6.96973C15.8232 7.26262 15.8232 7.73738 15.5303 8.03028L10.5303 13.0303C10.2374 13.3232 9.76262 13.3232 9.46972 13.0303L4.46972 8.03028C4.17683 7.73738 4.17683 7.26262 4.46972 6.96973C4.76262 6.67684 5.23738 6.67684 5.53027 6.96973L10 11.4395L14.4697 6.96973Z" fill="currentColor"></path></svg></div><p-overlay data-pc-id="pc107" pc107="" data-pc-section="host"></p-overlay></p-select></div>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { SelectModule } from 'primeng/select';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [FormsModule, SelectModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly types: string[] = ['OPERATOR', 'USER', 'AGENT'];
+  protected readonly userType = signal&lt;string&gt;('OPERATOR');
+}</pre>
+      <pre class="mock-code">&lt;div class="field"&gt;
+  &lt;label for="new-type"&gt;Tip cont&lt;/label&gt;
+  &lt;p-select inputId="new-type" [options]="types" [fluid]="true" [(ngModel)]="userType" /&gt;
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="button">
+      <h3 class="mock-demo__title">p-button</h3>
+      <p class="mock-demo__text">Actiunea principala (implicit), cea secundara (severity="secondary") si Logout. Click-ul e evenimentul onClick, nu click.</p>
+      <div class="mock-preview">
+<p-button label="Intra in cont" data-pc-id="pc5" pc5="" data-pc-section="host"><button pripple="" class="p-button p-component p-ripple" type="button" data-p="" data-pc-name="button" data-pc-id="pc5 pc11 pc12" pc5="" data-pc-section="root" pc11="" pc12=""><span class="p-button-label" data-p="" data-pc-section="label">Intra in cont</span></button></p-button><p-button label="Cont nou" severity="secondary" data-pc-id="pc4" pc4="" data-pc-section="host"><button pripple="" class="p-button p-button-secondary p-component p-ripple" type="button" data-p="" data-p-severity="secondary" data-pc-name="button" data-pc-id="pc4 pc9 pc10" pc4="" data-pc-section="root" pc9="" pc10=""><span class="p-button-label" data-p="" data-pc-section="label">Cont nou</span></button></p-button><p-button label="Logout" severity="secondary" data-pc-id="pc73" pc73="" data-pc-section="host"><button pripple="" class="p-button p-button-secondary p-component p-ripple" type="button" data-p="" data-p-severity="secondary" data-pc-name="button" data-pc-id="pc73 pc74 pc75" pc73="" data-pc-section="root" pc74="" pc75=""><span class="p-button-label" data-p="" data-pc-section="label">Logout</span></button></p-button>
+      </div>
+      <pre class="mock-code">import { Component, inject } from '&#64;angular/core';
+import { ButtonModule } from 'primeng/button';
+import { EcranService } from '../ecran.service';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [ButtonModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly ecranService = inject(EcranService);
+
+  protected enter(): void {}
+
+  protected logout(): void {}
+}</pre>
+      <pre class="mock-code">&lt;p-button label="Intra in cont" (onClick)="enter()" /&gt;
+&lt;p-button label="Cont nou" severity="secondary" (onClick)="ecranService.ecran.set('register')" /&gt;
+&lt;p-button label="Logout" severity="secondary" (onClick)="logout()" /&gt;</pre>
+    </section>
+    <section class="mock-demo" id="message">
+      <h3 class="mock-demo__title">p-message</h3>
+      <p class="mock-demo__text">Eroarea de la server (severity="error") si succesul (severity="success"). Apare doar cand signalul are text.</p>
+      <div class="mock-preview">
+<p-message role="alert" aria-live="polite" severity="error" data-p="error" class="p-component p-message p-message-error" data-pc-id="pc13" pc13="" data-pc-section="root" data-pc-name="message"><div class="p-message-content-wrapper" data-p="error" data-pc-section="contentwrapper"><div class="p-message-content" data-p="error" data-pc-section="content"><span class="p-message-text" data-p="error" data-pc-section="text">Email sau parola gresita.</span></div></div></p-message><p-message role="alert" aria-live="polite" severity="success" data-p="success" class="p-component p-message p-message-success" data-pc-id="pc32" pc32="" data-pc-section="root" data-pc-name="message"><div class="p-message-content-wrapper" data-p="success" data-pc-section="contentwrapper"><div class="p-message-content" data-p="success" data-pc-section="content"><span class="p-message-text" data-p="success" data-pc-section="text">Cont creat pentru ana.pop@example.com. Acum te poti autentifica.</span></div></div></p-message>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { MessageModule } from 'primeng/message';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [MessageModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly error = signal&lt;string&gt;('');
+  protected readonly created = signal&lt;string&gt;('');
+}</pre>
+      <pre class="mock-code">&#64;if (error() !== '') {
+  &lt;p-message severity="error"&gt;{{ error() }}&lt;/p-message&gt;
+}
+&#64;if (created() !== '') {
+  &lt;p-message severity="success"&gt;{{ created() }}&lt;/p-message&gt;
+}</pre>
+    </section>
+    <section class="mock-demo" id="tag">
+      <h3 class="mock-demo__title">p-tag</h3>
+      <p class="mock-demo__text">Tipul contului si fiecare permisiune din Contul meu.</p>
+      <div class="mock-preview">
+<p-tag data-p="" class="p-component p-tag" data-pc-id="pc72" pc72="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">ADMIN</span></p-tag><div class="row"><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc76" pc76="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">HOUSE_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc77" pc77="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">HOUSE_MANAGE</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc78" pc78="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">BATTERY_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc79" pc79="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">BATTERY_CONFIG</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc80" pc80="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">BATTERY_COMMAND</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc81" pc81="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">TELEMETRY_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc82" pc82="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">FINANCIAL_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc83" pc83="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">COMMUNITY_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc84" pc84="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">GRID_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc85" pc85="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">SIMULATION_CONTROL</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc86" pc86="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">AGENT_VIEW</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc87" pc87="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">AGENT_APPROVE</span></p-tag><p-tag severity="secondary" data-p="secondary" class="p-component p-tag p-tag-secondary" data-pc-id="pc88" pc88="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">USER_MANAGE</span></p-tag></div>
+      </div>
+      <pre class="mock-code">import { Component } from '&#64;angular/core';
+import { TagModule } from 'primeng/tag';
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [TagModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly data = {
+    userType: 'ADMIN',
+    permissions: ['HOUSE_VIEW', 'BATTERY_VIEW'],
+  };
+}</pre>
+      <pre class="mock-code">&lt;p-tag [value]="data.userType" /&gt;
+
+&lt;div class="row"&gt;
+  &#64;for (permission of data.permissions; track permission) {
+    &lt;p-tag [value]="permission" severity="secondary" /&gt;
+  }
+&lt;/div&gt;</pre>
+    </section>
+    <section class="mock-demo" id="table">
+      <h3 class="mock-demo__title">p-table</h3>
+      <p class="mock-demo__text">Conturile de la T4. Antetul si randul sunt sabloane ng-template; [loading] arata starea de incarcare, emptymessage lista goala.</p>
+      <div class="mock-preview">
+<p-table data-p="" class="p-component p-datatable" data-pc-id="pc102" pc102="" data-pc-section="root" data-pc-name="table"><div class="p-datatable-table-container" data-p="" data-pc-section="tablecontainer" style="overflow: auto;"><table role="table" class="p-datatable-table" id="pn_id_2-table" data-pc-section="table"><thead role="rowgroup" class="p-datatable-thead" data-pc-section="thead" style="position: sticky;"><tr><th>Cont</th><th>Tip</th><th>Permisiuni</th></tr></thead><tbody role="rowgroup" class="p-datatable-tbody" data-pc-section="tbody" data-p="" data-pc-id="pc115" pc115=""><tr><td><div class="account-name">Admin System</div><div class="account-email">admin@solar.ro</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc116" pc116="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">ADMIN</span></p-tag></td><td>13</td></tr><tr><td><div class="account-name">Maria Popescu</div><div class="account-email">maria.popescu@example.com</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc117" pc117="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">USER</span></p-tag></td><td>6</td></tr><tr><td><div class="account-name">Andrei Dumitru</div><div class="account-email">andrei.dumitru@example.com</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc118" pc118="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">USER</span></p-tag></td><td>6</td></tr><tr><td><div class="account-name">Ion Popa</div><div class="account-email">ion.popa@solar.ro</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc119" pc119="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">OPERATOR</span></p-tag></td><td>9</td></tr><tr><td><div class="account-name">Elena Marin</div><div class="account-email">elena.marin@solar.ro</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc120" pc120="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">AGENT</span></p-tag></td><td>7</td></tr><tr><td><div class="account-name">Ana Pop</div><div class="account-email">ana.pop@example.com</div></td><td><p-tag data-p="" class="p-component p-tag" data-pc-id="pc121" pc121="" data-pc-section="root" data-pc-name="tag"><span class="p-tag-label" data-pc-section="label">USER</span></p-tag></td><td>6</td></tr></tbody></table></div></p-table>
+      </div>
+      <pre class="mock-code">import { Component, signal } from '&#64;angular/core';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+
+interface Account {
+  firstName: string;
+  lastName: string;
+  email: string;
+  userType: string;
+  permissions: string[];
+}
+
+&#64;Component({
+  selector: 'app-exemplu',
+  imports: [TableModule, TagModule],
+  templateUrl: './exemplu.html',
+})
+export class Exemplu {
+  protected readonly accounts = signal&lt;Account[]&gt;([]);
+  protected readonly loading = signal&lt;boolean&gt;(true);
+}</pre>
+      <pre class="mock-code">&lt;p-table [value]="accounts()" [loading]="loading()"&gt;
+  &lt;ng-template #header&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Cont&lt;/th&gt;
+      &lt;th&gt;Tip&lt;/th&gt;
+      &lt;th&gt;Permisiuni&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/ng-template&gt;
+  &lt;ng-template #body let-account&gt;
+    &lt;tr&gt;
+      &lt;td&gt;
+        &lt;div class="account-name"&gt;{{ account.firstName }} {{ account.lastName }}&lt;/div&gt;
+        &lt;div class="account-email"&gt;{{ account.email }}&lt;/div&gt;
+      &lt;/td&gt;
+      &lt;td&gt;&lt;p-tag [value]="account.userType" /&gt;&lt;/td&gt;
+      &lt;td&gt;{{ account.permissions.length }}&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/ng-template&gt;
+  &lt;ng-template #emptymessage&gt;
+    &lt;tr&gt;
+      &lt;td colspan="3"&gt;Niciun cont&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/ng-template&gt;
+&lt;/p-table&gt;</pre>
+    </section>
+    <h2 class="mock-part">Partea 2: Formularele complete</h2>
+    <section class="mock-demo" id="form-register">
+      <h3 class="mock-demo__title">Formularul de inregistrare (T1)</h3>
+      <p class="mock-demo__text">Toate piesele de mai sus puse impreuna, cu mesajele de eroare si de succes. Mai jos: piesele componentei (cererea o scrii tu) si template-ul ei (register.html).</p>
+      <div class="mock-preview">
+<p-card header="Inregistrare" class="p-card p-component" data-pc-id="pc14" pc14="" data-pc-section="root" data-pc-name="card"><div class="p-card-body" data-pc-section="body"><div class="p-card-title" data-pc-section="title"> Inregistrare </div><div class="p-card-content" data-pc-section="content"><div class="stack"><div class="grid"><div class="field"><label for="reg-first">Prenume</label><input pinputtext="" id="reg-first" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc15" pc15="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="reg-last">Nume</label><input pinputtext="" id="reg-last" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc16" pc16="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="reg-age">Varsta</label><p-inputnumber inputid="reg-age" data-p="fluid" class="p-component p-inputnumber p-inputnumber-fluid p-inputwrapper ng-untouched ng-pristine ng-valid p-inputwrapper-filled" data-pc-id="pc17" pc17="" data-pc-section="root" data-pc-name="inputnumber"><input pinputtext="" role="spinbutton" inputmode="decimal" class="p-inputnumber-input p-component p-inputtext p-inputtext-fluid p-filled" id="reg-age" step="1" data-p="fluid" data-pc-id="pc22 pc23" pc22="" pc23="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" aria-valuenow="18" value="18"></p-inputnumber></div><div class="field"><label for="reg-email">Email</label><input pinputtext="" id="reg-email" type="email" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc18" pc18="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="reg-password">Parola</label><p-password inputid="reg-password" data-p="fluid" class="p-component p-inputwrapper p-password p-password-fluid ng-untouched ng-pristine ng-valid" data-pc-id="pc19" pc19="" data-pc-section="root" data-pc-name="password" style="position: relative;"><input pinputtext="" class="p-password-input p-component p-inputtext" id="reg-password" type="password" data-p="" data-pc-id="pc24 pc25" pc24="" pc25="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" value=""><svg data-p-icon="eye" class="p-password-toggle-mask-icon p-password-unmask-icon p-icon p-icon-eye" data-pc-section="unmaskicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 3.25C13.0062 3.25008 15.1939 4.92099 16.5908 6.50391C17.2931 7.2997 17.8141 8.09259 18.1592 8.68555C18.3321 8.98266 18.462 9.2321 18.5498 9.40918C18.5937 9.49765 18.6274 9.56828 18.6504 9.61816C18.6619 9.64298 18.6714 9.66258 18.6778 9.67676C18.6809 9.68379 18.6827 9.69008 18.6846 9.69434C18.6855 9.69632 18.6869 9.69786 18.6875 9.69922L18.6885 9.70117V9.70215C18.6885 9.7025 18.6793 9.70678 18 10C18.6793 10.2932 18.6885 10.2975 18.6885 10.2979V10.2988L18.6875 10.3008C18.6869 10.3021 18.6855 10.3037 18.6846 10.3057C18.6827 10.3099 18.6809 10.3162 18.6778 10.3232C18.6714 10.3374 18.6619 10.357 18.6504 10.3818C18.6274 10.4317 18.5937 10.5024 18.5498 10.5908C18.462 10.7679 18.3321 11.0173 18.1592 11.3145C17.8141 11.9074 17.2931 12.7003 16.5908 13.4961C15.1939 15.079 13.0062 16.7499 10 16.75C6.99381 16.75 4.80615 15.079 3.40917 13.4961C2.70689 12.7003 2.18589 11.9074 1.84081 11.3145C1.66792 11.0173 1.53804 10.7679 1.45019 10.5908C1.40631 10.5024 1.37264 10.4317 1.3496 10.3818C1.33814 10.357 1.32859 10.3374 1.32226 10.3232C1.31912 10.3162 1.31728 10.3099 1.31542 10.3057C1.31455 10.3037 1.31311 10.3021 1.31249 10.3008L1.31151 10.2988V10.2979C1.31398 10.2965 1.35491 10.2785 1.99999 10C1.35491 9.72154 1.31398 9.70354 1.31151 9.70215V9.70117L1.31249 9.69922C1.31311 9.69786 1.31455 9.69632 1.31542 9.69434C1.31728 9.69007 1.31912 9.68378 1.32226 9.67676C1.32859 9.66257 1.33814 9.64297 1.3496 9.61816C1.37264 9.56827 1.40631 9.49764 1.45019 9.40918C1.53804 9.23209 1.66792 8.98265 1.84081 8.68555C2.18589 8.09258 2.70689 7.2997 3.40917 6.50391C4.80615 4.92098 6.99381 3.25 10 3.25ZM10 4.75C7.59635 4.75 5.78373 6.0791 4.5332 7.49609C3.91198 8.20004 3.44728 8.90751 3.13769 9.43945C3.00747 9.66322 2.90566 9.85501 2.83202 10C2.90566 10.145 3.00747 10.3368 3.13769 10.5605C3.44728 11.0925 3.91198 11.8 4.5332 12.5039C5.78373 13.9209 7.59635 15.25 10 15.25C12.4036 15.2499 14.2163 13.9209 15.4668 12.5039C16.088 11.7999 16.5527 11.0925 16.8623 10.5605C16.9924 10.337 17.0934 10.1449 17.167 10C17.0934 9.85507 16.9924 9.66302 16.8623 9.43945C16.5527 8.90752 16.088 8.20005 15.4668 7.49609C14.2163 6.0791 12.4036 4.75008 10 4.75ZM10 6.75C11.7948 6.75012 13.25 8.20515 13.25 10C13.25 11.7949 11.7948 13.2499 10 13.25C8.20508 13.25 6.75 11.7949 6.75 10C6.75 8.20507 8.20508 6.75 10 6.75ZM10 8.25C9.03351 8.25 8.25 9.0335 8.25 10C8.25 10.9665 9.03351 11.75 10 11.75C10.9664 11.7499 11.75 10.9664 11.75 10C11.75 9.03358 10.9664 8.25012 10 8.25ZM1.99999 10L1.31151 10.2969C1.22978 10.1073 1.22978 9.89267 1.31151 9.70312L1.99999 10ZM18.6885 9.70312C18.7702 9.89262 18.7702 10.1074 18.6885 10.2969L18 10L18.6885 9.70312Z" fill="currentColor"></path></svg><p-overlay data-pc-id="pc26" pc26="" data-pc-section="host"></p-overlay></p-password></div></div><div class="row end"><p-button label="Am deja cont" severity="secondary" data-pc-id="pc20" pc20="" data-pc-section="host"><button pripple="" class="p-button p-button-secondary p-component p-ripple" type="button" data-p="" data-p-severity="secondary" data-pc-name="button" data-pc-id="pc20 pc27 pc28" pc20="" data-pc-section="root" pc27="" pc28=""><span class="p-button-label" data-p="" data-pc-section="label">Am deja cont</span></button></p-button><p-button label="Inregistreaza-te" data-pc-id="pc21" pc21="" data-pc-section="host"><button pripple="" class="p-button p-component p-ripple" type="button" data-p="" data-pc-name="button" data-pc-id="pc21 pc29 pc30" pc21="" data-pc-section="root" pc29="" pc30=""><span class="p-button-label" data-p="" data-pc-section="label">Inregistreaza-te</span></button></p-button></div></div></div></div></p-card>
+      </div>
+      <pre class="mock-code">import { Component, inject, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
+import { EcranService } from '../ecran.service';
+
+&#64;Component({
+  selector: 'app-register',
+  imports: [FormsModule, ButtonModule, CardModule, InputTextModule, InputNumberModule, MessageModule, PasswordModule],
+  templateUrl: './register.html',
+})
+export class Register {
+  protected readonly ecranService = inject(EcranService);
+
+  protected readonly firstName = signal&lt;string&gt;('');
+  protected readonly lastName = signal&lt;string&gt;('');
+  protected readonly age = signal&lt;number&gt;(18);
+  protected readonly email = signal&lt;string&gt;('');
+  protected readonly password = signal&lt;string&gt;('');
+  protected readonly error = signal&lt;string&gt;('');
+  protected readonly created = signal&lt;string&gt;('');
+
+  protected save(): void {}
+}</pre>
+      <pre class="mock-code">&lt;p-card header="Inregistrare"&gt;
+  &lt;div class="stack"&gt;
+    &lt;div class="grid"&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="reg-first"&gt;Prenume&lt;/label&gt;
+        &lt;input pInputText id="reg-first" [fluid]="true" [(ngModel)]="firstName" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="reg-last"&gt;Nume&lt;/label&gt;
+        &lt;input pInputText id="reg-last" [fluid]="true" [(ngModel)]="lastName" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="reg-age"&gt;Varsta&lt;/label&gt;
+        &lt;p-inputnumber inputId="reg-age" [useGrouping]="false" [fluid]="true" [(ngModel)]="age" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="reg-email"&gt;Email&lt;/label&gt;
+        &lt;input pInputText id="reg-email" type="email" [fluid]="true" [(ngModel)]="email" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="reg-password"&gt;Parola&lt;/label&gt;
+        &lt;p-password inputId="reg-password" [feedback]="false" [toggleMask]="true" [fluid]="true" [(ngModel)]="password" /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &#64;if (error() !== '') {
+      &lt;p-message severity="error"&gt;{{ error() }}&lt;/p-message&gt;
+    }
+    &#64;if (created() !== '') {
+      &lt;p-message severity="success"&gt;{{ created() }}&lt;/p-message&gt;
+    }
+    &lt;div class="row end"&gt;
+      &lt;p-button label="Am deja cont" severity="secondary" (onClick)="ecranService.ecran.set('login')" /&gt;
+      &lt;p-button label="Inregistreaza-te" (onClick)="save()" /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/p-card&gt;</pre>
+    </section>
+    <section class="mock-demo" id="form-new">
+      <h3 class="mock-demo__title">Formularul cont nou (T4)</h3>
+      <p class="mock-demo__text">Ca la inregistrare, plus tipul contului ca p-select. Mai jos: piesele componentei (cererea o scrii tu) si partea de template cu formularul (din admin.html).</p>
+      <div class="mock-preview">
+<p-card header="Cont nou" class="p-card p-component" data-pc-id="pc93" pc93="" data-pc-section="root" data-pc-name="card"><div class="p-card-body" data-pc-section="body"><div class="p-card-title" data-pc-section="title"> Cont nou </div><div class="p-card-content" data-pc-section="content"><div class="stack"><div class="grid"><div class="field"><label for="new-first">Prenume</label><input pinputtext="" id="new-first" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc94" pc94="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="new-last">Nume</label><input pinputtext="" id="new-last" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc95" pc95="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="new-age">Varsta</label><p-inputnumber inputid="new-age" data-p="fluid" class="p-component p-inputnumber p-inputnumber-fluid p-inputwrapper ng-untouched ng-pristine ng-valid p-inputwrapper-filled" data-pc-id="pc96" pc96="" data-pc-section="root" data-pc-name="inputnumber"><input pinputtext="" role="spinbutton" inputmode="decimal" class="p-inputnumber-input p-component p-inputtext p-inputtext-fluid p-filled" id="new-age" step="1" data-p="fluid" data-pc-id="pc105 pc106" pc105="" pc106="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" aria-valuenow="18" value="18"></p-inputnumber></div><div class="field"><label for="new-type">Tip cont</label><p-select inputid="new-type" id="pn_id_1" data-p="fluid" class="p-component p-inputwrapper p-select p-select-fluid ng-untouched ng-pristine ng-valid p-inputwrapper-filled" data-pc-id="pc97" pc97="" data-pc-section="root" data-pc-name="select"><span role="combobox" class="p-select-label" aria-disabled="false" id="new-type" aria-haspopup="listbox" aria-expanded="false" tabindex="0" data-p="" data-pc-section="label" data-pc-id="pc113 pc114" pc113="" pc114="" aria-label="OPERATOR"> OPERATOR </span><div role="button" aria-label="dropdown trigger" aria-haspopup="listbox" class="p-select-dropdown" aria-expanded="false" data-pc-section="dropdown"><svg data-p-icon="chevron-down" class="p-select-dropdown-icon p-icon p-icon-chevron-down" aria-hidden="true" data-p="" data-pc-section="dropdownicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.4697 6.96973C14.7626 6.67684 15.2374 6.67684 15.5303 6.96973C15.8232 7.26262 15.8232 7.73738 15.5303 8.03028L10.5303 13.0303C10.2374 13.3232 9.76262 13.3232 9.46972 13.0303L4.46972 8.03028C4.17683 7.73738 4.17683 7.26262 4.46972 6.96973C4.76262 6.67684 5.23738 6.67684 5.53027 6.96973L10 11.4395L14.4697 6.96973Z" fill="currentColor"></path></svg></div><p-overlay data-pc-id="pc107" pc107="" data-pc-section="host"></p-overlay></p-select></div><div class="field"><label for="new-email">Email</label><input pinputtext="" id="new-email" type="email" class="ng-untouched ng-pristine ng-valid p-component p-inputtext p-inputtext-fluid" data-p="fluid" data-pc-id="pc98" pc98="" data-pc-name="inputtext" data-pc-section="root" value=""></div><div class="field"><label for="new-password">Parola</label><p-password inputid="new-password" data-p="fluid" class="p-component p-inputwrapper p-password p-password-fluid ng-untouched ng-pristine ng-valid" data-pc-id="pc99" pc99="" data-pc-section="root" data-pc-name="password" style="position: relative;"><input pinputtext="" class="p-password-input p-component p-inputtext" id="new-password" type="password" data-p="" data-pc-id="pc108 pc109" pc108="" pc109="" data-pc-name="pcinputtext" data-pc-extend="inputtext" data-pc-section="root" value=""><svg data-p-icon="eye" class="p-password-toggle-mask-icon p-password-unmask-icon p-icon p-icon-eye" data-pc-section="unmaskicon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 3.25C13.0062 3.25008 15.1939 4.92099 16.5908 6.50391C17.2931 7.2997 17.8141 8.09259 18.1592 8.68555C18.3321 8.98266 18.462 9.2321 18.5498 9.40918C18.5937 9.49765 18.6274 9.56828 18.6504 9.61816C18.6619 9.64298 18.6714 9.66258 18.6778 9.67676C18.6809 9.68379 18.6827 9.69008 18.6846 9.69434C18.6855 9.69632 18.6869 9.69786 18.6875 9.69922L18.6885 9.70117V9.70215C18.6885 9.7025 18.6793 9.70678 18 10C18.6793 10.2932 18.6885 10.2975 18.6885 10.2979V10.2988L18.6875 10.3008C18.6869 10.3021 18.6855 10.3037 18.6846 10.3057C18.6827 10.3099 18.6809 10.3162 18.6778 10.3232C18.6714 10.3374 18.6619 10.357 18.6504 10.3818C18.6274 10.4317 18.5937 10.5024 18.5498 10.5908C18.462 10.7679 18.3321 11.0173 18.1592 11.3145C17.8141 11.9074 17.2931 12.7003 16.5908 13.4961C15.1939 15.079 13.0062 16.7499 10 16.75C6.99381 16.75 4.80615 15.079 3.40917 13.4961C2.70689 12.7003 2.18589 11.9074 1.84081 11.3145C1.66792 11.0173 1.53804 10.7679 1.45019 10.5908C1.40631 10.5024 1.37264 10.4317 1.3496 10.3818C1.33814 10.357 1.32859 10.3374 1.32226 10.3232C1.31912 10.3162 1.31728 10.3099 1.31542 10.3057C1.31455 10.3037 1.31311 10.3021 1.31249 10.3008L1.31151 10.2988V10.2979C1.31398 10.2965 1.35491 10.2785 1.99999 10C1.35491 9.72154 1.31398 9.70354 1.31151 9.70215V9.70117L1.31249 9.69922C1.31311 9.69786 1.31455 9.69632 1.31542 9.69434C1.31728 9.69007 1.31912 9.68378 1.32226 9.67676C1.32859 9.66257 1.33814 9.64297 1.3496 9.61816C1.37264 9.56827 1.40631 9.49764 1.45019 9.40918C1.53804 9.23209 1.66792 8.98265 1.84081 8.68555C2.18589 8.09258 2.70689 7.2997 3.40917 6.50391C4.80615 4.92098 6.99381 3.25 10 3.25ZM10 4.75C7.59635 4.75 5.78373 6.0791 4.5332 7.49609C3.91198 8.20004 3.44728 8.90751 3.13769 9.43945C3.00747 9.66322 2.90566 9.85501 2.83202 10C2.90566 10.145 3.00747 10.3368 3.13769 10.5605C3.44728 11.0925 3.91198 11.8 4.5332 12.5039C5.78373 13.9209 7.59635 15.25 10 15.25C12.4036 15.2499 14.2163 13.9209 15.4668 12.5039C16.088 11.7999 16.5527 11.0925 16.8623 10.5605C16.9924 10.337 17.0934 10.1449 17.167 10C17.0934 9.85507 16.9924 9.66302 16.8623 9.43945C16.5527 8.90752 16.088 8.20005 15.4668 7.49609C14.2163 6.0791 12.4036 4.75008 10 4.75ZM10 6.75C11.7948 6.75012 13.25 8.20515 13.25 10C13.25 11.7949 11.7948 13.2499 10 13.25C8.20508 13.25 6.75 11.7949 6.75 10C6.75 8.20507 8.20508 6.75 10 6.75ZM10 8.25C9.03351 8.25 8.25 9.0335 8.25 10C8.25 10.9665 9.03351 11.75 10 11.75C10.9664 11.7499 11.75 10.9664 11.75 10C11.75 9.03358 10.9664 8.25012 10 8.25ZM1.99999 10L1.31151 10.2969C1.22978 10.1073 1.22978 9.89267 1.31151 9.70312L1.99999 10ZM18.6885 9.70312C18.7702 9.89262 18.7702 10.1074 18.6885 10.2969L18 10L18.6885 9.70312Z" fill="currentColor"></path></svg><p-overlay data-pc-id="pc110" pc110="" data-pc-section="host"></p-overlay></p-password></div></div><div class="row end"><p-button label="Creeaza contul" data-pc-id="pc100" pc100="" data-pc-section="host"><button pripple="" class="p-button p-component p-ripple" type="button" data-p="" data-pc-name="button" data-pc-id="pc100 pc111 pc112" pc100="" data-pc-section="root" pc111="" pc112=""><span class="p-button-label" data-p="" data-pc-section="label">Creeaza contul</span></button></p-button></div></div></div></div></p-card>
+      </div>
+      <pre class="mock-code">import { Component, inject, signal } from '&#64;angular/core';
+import { FormsModule } from '&#64;angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
+import { SelectModule } from 'primeng/select';
+import { EcranService } from '../ecran.service';
+
+&#64;Component({
+  selector: 'app-admin',
+  imports: [FormsModule, ButtonModule, CardModule, InputTextModule, InputNumberModule, MessageModule, PasswordModule, SelectModule],
+  templateUrl: './admin.html',
+})
+export class Admin {
+  protected readonly ecranService = inject(EcranService);
+
+  protected readonly types: string[] = ['OPERATOR', 'USER', 'AGENT'];
+  protected readonly firstName = signal&lt;string&gt;('');
+  protected readonly lastName = signal&lt;string&gt;('');
+  protected readonly age = signal&lt;number&gt;(18);
+  protected readonly email = signal&lt;string&gt;('');
+  protected readonly password = signal&lt;string&gt;('');
+  protected readonly userType = signal&lt;string&gt;('OPERATOR');
+  protected readonly saveError = signal&lt;string&gt;('');
+  protected readonly saved = signal&lt;string&gt;('');
+
+  protected load(): void {}
+
+  protected save(): void {}
+}</pre>
+      <pre class="mock-code">&lt;p-card header="Cont nou"&gt;
+  &lt;div class="stack"&gt;
+    &lt;div class="grid"&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-first"&gt;Prenume&lt;/label&gt;
+        &lt;input pInputText id="new-first" [fluid]="true" [(ngModel)]="firstName" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-last"&gt;Nume&lt;/label&gt;
+        &lt;input pInputText id="new-last" [fluid]="true" [(ngModel)]="lastName" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-age"&gt;Varsta&lt;/label&gt;
+        &lt;p-inputnumber inputId="new-age" [useGrouping]="false" [fluid]="true" [(ngModel)]="age" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-type"&gt;Tip cont&lt;/label&gt;
+        &lt;p-select inputId="new-type" [options]="types" [fluid]="true" [(ngModel)]="userType" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-email"&gt;Email&lt;/label&gt;
+        &lt;input pInputText id="new-email" type="email" [fluid]="true" [(ngModel)]="email" /&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="new-password"&gt;Parola&lt;/label&gt;
+        &lt;p-password inputId="new-password" [feedback]="false" [toggleMask]="true" [fluid]="true" [(ngModel)]="password" /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &#64;if (saveError() !== '') {
+      &lt;p-message severity="error"&gt;{{ saveError() }}&lt;/p-message&gt;
+    }
+    &#64;if (saved() !== '') {
+      &lt;p-message severity="success"&gt;{{ saved() }}&lt;/p-message&gt;
+    }
+    &lt;div class="row end"&gt;
+      &lt;p-button label="Creeaza contul" (onClick)="save()" /&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/p-card&gt;</pre>
+    </section>
+  </main>
+</body>
+</html>
