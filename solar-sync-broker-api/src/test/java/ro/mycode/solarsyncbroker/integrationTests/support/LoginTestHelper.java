@@ -1,0 +1,52 @@
+package ro.mycode.solarsyncbroker.integrationTests.support;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import ro.mycode.solarsyncbroker.auth.dtos.AuthLoginrequest;
+import ro.mycode.solarsyncbroker.users.model.User;
+import ro.mycode.solarsyncbroker.users.model.UserType;
+import ro.mycode.solarsyncbroker.users.repository.UserRepository;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+public class LoginTestHelper {
+
+    private static final String PASSWORD = "parola123";
+
+    private final MockMvc mockMvc;
+    private final ObjectMapper objectMapper;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public LoginTestHelper(MockMvc mockMvc, ObjectMapper objectMapper,
+                           UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.mockMvc = mockMvc;
+        this.objectMapper = objectMapper;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public User saveUser(String email, UserType userType) {
+        return userRepository.save(User.builder()
+                .firstName("Test")
+                .lastName("User")
+                .email(email)
+                .password(passwordEncoder.encode(PASSWORD))
+                .age(30)
+                .userType(userType)
+                .build());
+    }
+
+    public String tokenFor(String email) throws Exception {
+        String body = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new AuthLoginrequest(email, PASSWORD))))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(body).get("token").asText();
+    }
+}

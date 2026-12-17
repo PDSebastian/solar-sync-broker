@@ -8,18 +8,16 @@ import org.springframework.transaction.annotation.Transactional;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthLoginrequest;
 import ro.mycode.solarsyncbroker.auth.dtos.AuthReqisterRequest;
 import ro.mycode.solarsyncbroker.system.security.JWTTokenProvider;
-import ro.mycode.solarsyncbroker.system.security.UserPermissions;
+import ro.mycode.solarsyncbroker.system.security.RolePermissions;
 import ro.mycode.solarsyncbroker.users.dtos.UserResponse;
-import ro.mycode.solarsyncbroker.users.exceptions.UserAlreadyexistsException;
+import ro.mycode.solarsyncbroker.users.exceptions.UserAlreadyExistsException;
 import ro.mycode.solarsyncbroker.users.exceptions.UserNotFoundException;
+import ro.mycode.solarsyncbroker.users.mapper.UserMapper;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -43,7 +41,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public UserResponse register(AuthReqisterRequest authReqisterRequest) {
         if (userRepository.findByEmail(authReqisterRequest.email()).isPresent()) {
-            throw new UserAlreadyexistsException();
+            throw new UserAlreadyExistsException();
         }
 
         User user = User.builder()
@@ -52,24 +50,10 @@ public class AuthServiceImpl implements AuthService {
                 .email(authReqisterRequest.email())
                 .password(passwordEncoder.encode(authReqisterRequest.password()))
                 .age(authReqisterRequest.age())
-                .userType(UserType.USER) // register creeaza mereu USER; ADMIN vine doar din .env
+                .userType(UserType.USER)
                 .build();
 
-        user.setPermissions(permissionsForType(UserType.USER));
-        User savedUser = userRepository.save(user);
-
-
-        return new UserResponse(
-                savedUser.getId(),
-                savedUser.getFirstName(),
-                savedUser.getLastName(),
-                savedUser.getEmail(),
-                savedUser.getUserType(),
-                savedUser.getPermissions(),
-                LocalDateTime.now(),
-                null
-        );
-
+        return UserMapper.toResponse(userRepository.save(user));
     }
 
     @Override
@@ -90,24 +74,17 @@ public class AuthServiceImpl implements AuthService {
                 user.getLastName(),
                 user.getEmail(),
                 user.getUserType(),
-                user.getPermissions(),
+                RolePermissions.of(user.getUserType()),
                LocalDateTime.now(),
                 token
         );
     }
 
-    private Set<UserPermissions> permissionsForType(UserType userType) {
-        Set<UserPermissions> permissions = new HashSet<>();
-        if (userType == UserType.ADMIN) {
-            permissions.addAll(Set.of(
-                    UserPermissions.HOUSE_VIEW, UserPermissions.HOUSE_MANAGE,
-                    UserPermissions.BATTERY_VIEW, UserPermissions.BATTERY_CONFIG, UserPermissions.BATTERY_COMMAND
-            ));
-        } else {
-            permissions.addAll(Set.of(
-                    UserPermissions.HOUSE_VIEW, UserPermissions.BATTERY_VIEW
-            ));
-        }
-        return permissions;
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getCurrentUser(String email) {
+        return userRepository.findByEmail(email)
+                .map(UserMapper::toResponse)
+                .orElseThrow(UserNotFoundException::new);
     }
 }

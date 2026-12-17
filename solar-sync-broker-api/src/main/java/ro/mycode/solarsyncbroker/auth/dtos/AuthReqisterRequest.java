@@ -18,7 +18,7 @@ public record AuthReqisterRequest(
         String email,
 
         @NotBlank(message = "Parola este obligatorie")
-        @Size(min = 3, max = 50)
+        @Size(min = 8, max = 50, message = "Parola trebuie sa aiba intre 8 si 50 de caractere")
         String password,
 
         @NotNull(message = "Varsta este obligatorie")

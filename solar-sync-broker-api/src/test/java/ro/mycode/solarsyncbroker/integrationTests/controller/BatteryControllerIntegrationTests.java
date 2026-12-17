@@ -14,13 +14,16 @@ import ro.mycode.solarsyncbroker.battery.dtos.BatteryAction;
 import ro.mycode.solarsyncbroker.battery.dtos.BatteryCommandRequest;
 import ro.mycode.solarsyncbroker.battery.model.Battery;
 import ro.mycode.solarsyncbroker.battery.repository.BatteryRepository;
+import ro.mycode.solarsyncbroker.battery.repository.CommandExecutionRepository;
 import ro.mycode.solarsyncbroker.house.model.House;
 import ro.mycode.solarsyncbroker.house.repository.HouseRepository;
 import ro.mycode.solarsyncbroker.users.model.User;
 import ro.mycode.solarsyncbroker.users.model.UserType;
 import ro.mycode.solarsyncbroker.users.repository.UserRepository;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -42,11 +45,14 @@ class BatteryControllerIntegrationTests {
 
     @Autowired
     private BatteryRepository batteryRepository;
+    @Autowired
+    private CommandExecutionRepository commandExecutionRepository;
 
     private House savedHouse;
 
     @BeforeEach
     void setUp() {
+        commandExecutionRepository.deleteAll();
         batteryRepository.deleteAll();
         houseRepository.deleteAll();
         userRepository.deleteAll();
@@ -110,5 +116,32 @@ class BatteryControllerIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.ro", authorities = {"BATTERY_COMMAND"})
+    void getCommands_returnsExecutedCommands() throws Exception {
+        BatteryCommandRequest request = new BatteryCommandRequest(BatteryAction.CHARGE, 60, savedHouse.getId());
+        mockMvc.perform(post("/api/v1/houses/" + savedHouse.getId() + "/battery/commands")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/houses/" + savedHouse.getId() + "/battery/commands"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].commandType").value("CHARGE"))
+                .andExpect(jsonPath("$[0].houseId").value(savedHouse.getId()));
+    }
+
+    @Test
+    @WithMockUser(username = "intruder@test.ro", authorities = {"BATTERY_COMMAND"})
+    void getCommands_fromNonOwner_returns403() throws Exception {
+        userRepository.save(User.builder()
+                .firstName("Intruder").lastName("Test").email("intruder@test.ro")
+                .password("parola").age(30).userType(UserType.USER).build());
+
+        mockMvc.perform(get("/api/v1/houses/" + savedHouse.getId() + "/battery/commands"))
+                .andExpect(status().isForbidden());
     }
 }

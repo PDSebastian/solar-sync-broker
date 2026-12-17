@@ -1,5 +1,6 @@
 package ro.mycode.solarsyncbroker.users.mapper;
 
+import ro.mycode.solarsyncbroker.system.security.RolePermissions;
 import ro.mycode.solarsyncbroker.users.dtos.UserResponse;
 import ro.mycode.solarsyncbroker.users.model.User;
 
@@ -18,7 +19,7 @@ public class UserMapper {
                         user.getLastName(),
                         user.getEmail(),
                         user.getUserType(),
-                        user.getPermissions(),
+                        RolePermissions.of(user.getUserType()),
                         LocalDateTime.now(),
                         null
                         );

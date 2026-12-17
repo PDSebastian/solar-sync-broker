@@ -1,15 +1,18 @@
 package ro.mycode.solarsyncbroker.financial.controller;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import ro.mycode.solarsyncbroker.financial.dtos.FinancialtransactionResponseToDto;
 import ro.mycode.solarsyncbroker.financial.mapper.FinancialMapper;
 import ro.mycode.solarsyncbroker.financial.model.FinancialTransaction;
 import ro.mycode.solarsyncbroker.financial.service.queryService.FinancialQueryService;
 
+import java.security.Principal;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/houses")
@@ -23,14 +26,9 @@ public class FinancialController {
 
     @GetMapping("/{id}/financial-summary")
     @PreAuthorize("hasAuthority('FINANCIAL_VIEW')")
-    public ResponseEntity<List<FinancialtransactionResponseToDto>> getHouseFinancialSummary(@PathVariable Long id) {
-        List<FinancialTransaction> transactions = financialQueryService.getTransactionsByHouseId(id);
-
-        List<FinancialtransactionResponseToDto> dtos = transactions.stream()
-                .map(FinancialMapper::financialTransactionToResponse)
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(dtos);
+    public ResponseEntity<List<FinancialtransactionResponseToDto>> getHouseFinancialSummary(
+            @PathVariable Long id, Principal principal) {
+        return ResponseEntity.ok(financialQueryService.getTransactionsByHouseId(id, principal.getName()));
     }
 
     @GetMapping("/community/financial-summary")
@@ -38,10 +36,8 @@ public class FinancialController {
     public ResponseEntity<List<FinancialtransactionResponseToDto>> getCommunityFinancialSummary() {
         List<FinancialTransaction> allTransactions = financialQueryService.getAllTransactions();
 
-        List<FinancialtransactionResponseToDto> dtos = allTransactions.stream()
+        return ResponseEntity.ok(allTransactions.stream()
                 .map(FinancialMapper::financialTransactionToResponse)
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(dtos);
+                .toList());
     }
 }

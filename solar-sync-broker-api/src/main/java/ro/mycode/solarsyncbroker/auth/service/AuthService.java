@@ -7,4 +7,5 @@ import ro.mycode.solarsyncbroker.users.dtos.UserResponse;
 public interface AuthService {
     UserResponse register(AuthReqisterRequest authReqisterRequest);
     UserResponse login(AuthLoginrequest authLoginrequest);
+    UserResponse getCurrentUser(String email);
 }
