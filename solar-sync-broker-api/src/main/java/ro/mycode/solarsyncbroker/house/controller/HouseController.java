@@ -31,14 +31,13 @@ public class HouseController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('HOUSE_VIEW')")
-    public ResponseEntity<List<HouseResponse>> getAllHouses() {
-        return ResponseEntity.ok(houseQueryService.getAllHouses());
+    public ResponseEntity<List<HouseResponse>> getAllHouses(Principal principal) {
+        return ResponseEntity.ok(houseQueryService.getHousesForCaller(principal.getName()));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('HOUSE_VIEW')")
     public ResponseEntity<HouseResponse> getHouseById(@PathVariable Long id, Principal principal) {
-        System.out.println(principal);
         return ResponseEntity.ok(houseQueryService.getHouseForCaller(id,principal.getName()));
     }
 

@@ -94,11 +94,25 @@ class HousePermissionsIntegrationTests {
     }
 
     @ParameterizedTest
-    @EnumSource(UserType.class)
-    void getAllHouses_withHouseView_returns200(UserType type) throws Exception {
+    @EnumSource(value = UserType.class, names = {"ADMIN", "OPERATOR"})
+    void getAllHouses_asAdminOrOperator_seesAllHouses(UserType type) throws Exception {
         send(get("/api/v1/houses"), tokenOf(type))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.name == '" + HOUSE_NAME + "')]").exists());
+    }
+
+    @Test
+    void getAllHouses_asOwner_seesOwnHouse() throws Exception {
+        send(get("/api/v1/houses"), login.tokenFor(owner.getEmail()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name == '" + HOUSE_NAME + "')]").exists());
+    }
+
+    @Test
+    void getAllHouses_asOtherUser_doesNotSeeForeignHouse() throws Exception {
+        send(get("/api/v1/houses"), tokenOf(UserType.USER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name == '" + HOUSE_NAME + "')]").doesNotExist());
     }
 
     @Test

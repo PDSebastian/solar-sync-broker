@@ -33,6 +33,15 @@ public class HouseQueryServiceImpl implements HouseQueryService {
     }
 
     @Override
+    public List<HouseResponse> getHousesForCaller(String email) {
+        User caller = userRepository.findByEmail(email).orElseThrow(UserNotFoundException::new);
+        List<House> houses = (caller.getUserType() == UserType.ADMIN || caller.getUserType() == UserType.OPERATOR)
+                ? houseRepository.findAll()
+                : houseRepository.findAllByOwner_Email(email);
+        return houses.stream().map(HouseMapper::houseToHouseResponse).toList();
+    }
+
+    @Override
     public HouseResponse getHouseById(Long id) {
         House h = houseRepository.findById(id).orElseThrow(() -> new HouseNotFoundException());
         return HouseMapper.houseToHouseResponse(h);
